@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniDrive — Campus Ride-Sharing (FAST-NUCES)</title>
+  <style>
+    :root {
+      --primary: #1F5FAE;
+      --primary-dark: #16437D;
+      --accent: #0E7490;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --ink: #111827;
+      --slate: #374151;
+      --border: #CBD5E1;
+      --green: #15803D;
+      --green-bg: #DCFCE7;
+      --red: #B91C1C;
+      --red-bg: #FEE2E2;
+      --amber: #B45309;
+      --amber-bg: #FEF3C7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body {
+      background: #E2E8F0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--ink);
+    }
+
+    .screen-badge-bar {
+      margin-bottom: 10px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    /* Mobile Shell (360 x 800 exact Figma dimensions) */
+    .phone {
+      width: 360px;
+      height: 800px;
+      background: var(--bg);
+      border-radius: 24px;
+      border: 2px solid var(--border);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .app-bar {
+      background: var(--card);
+      padding: 16px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 56px;
+    }
+    .app-bar h1 { font-size: 18px; font-weight: 700; color: var(--ink); }
+    .back-btn {
+      background: none; border: none; font-size: 16px; font-weight: 700;
+      color: var(--ink); cursor: pointer; margin-right: 10px;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+
+    /* Common UI Elements */
+    .card {
+      background: var(--card);
+      border: 1.2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: 0.15s ease;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: var(--primary); box-shadow: 0 4px 12px rgba(31, 95, 174, 0.08); }
+
+    .badge-verified {
+      display: inline-block;
+      background: #E0F2FE;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-seats {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-amber {
+      display: inline-block;
+      background: var(--amber-bg);
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .input-group { margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .input-field {
+      width: 100%;
+      height: 44px;
+      border: 1.2px solid #94A3B8;
+      border-radius: 10px;
+      padding: 0 12px;
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+    .input-field:focus { outline: none; border-color: var(--primary); border-width: 2px; }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.2px solid #94A3B8;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-danger-outline {
+      width: 100%;
+      height: 46px;
+      background: #FFFFFF;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #94A3B8;
+      background: #FFFFFF;
+      color: var(--slate);
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+
+    /* Key-value rows */
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 14px;
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-label { color: var(--slate); }
+    .kv-val { font-weight: 600; color: var(--ink); }
+
+    /* Segmented Tabs */
+    .seg-tabs {
+      display: flex;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate);
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+    .seg-tab.active { background: var(--primary); color: #FFFFFF; font-weight: 700; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 64px;
+      background: var(--card);
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      font-size: 12px;
+      color: var(--slate);
+      cursor: pointer;
+      padding: 8px 6px;
+      border-top: 3px solid transparent;
+      height: 100%;
+    }
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 700;
+      border-top-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 76px;
+      left: 16px;
+      right: 16px;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 20;
+    }
+    .toast.show { display: flex; }
+
+    .hidden { display: none !important; }
+    .error-text { color: var(--red); font-size: 12px; font-weight: 600; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <div class="screen-badge-bar" id="screenIndicator">Active Screen: S-02 Home (Find a Ride)</div>
+
+  <div class="phone">
+    <!-- ==================== S-01 VERIFY EMAIL ==================== -->
+    <div id="screen-s01" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Verify university email</h1></div>
+      <div class="content">
+        <div style="background:#EFF6FF; color:#1E3A8A; padding:10px 12px; border-radius:10px; font-size:12px; font-weight:700; margin-bottom:14px;">
+          Students-Only Campus App
+        </div>
+        <h2 style="font-size:18px; margin-bottom:6px;">Use your university email to book or post rides.</h2>
+        <p style="font-size:13px; color:var(--slate); margin-bottom:18px;">Only verified .edu.pk student accounts can join.</p>
+
+        <div class="input-group">
+          <label>University email</label>
+          <input type="email" id="emailInput" class="input-field" value="f240693@cfd.nu.edu.pk" placeholder="name@cfd.nu.edu.pk" />
+          <div id="emailError" class="error-text hidden">Please enter your university email ending in .edu.pk</div>
+        </div>
+        <button class="btn-primary" onclick="verifyEmail()">Verify</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-02 HOME (FIND A RIDE) ==================== -->
+    <div id="screen-s02" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <h1>Find a Ride</h1>
+        <span class="badge-seats">2 active</span>
+      </div>
+      <div class="content">
+        <div class="input-group">
+          <input type="text" id="searchInput" class="input-field" placeholder="Where to? (e.g., Campus, DHA)" onkeyup="renderRides()" />
+        </div>
+        <div class="chips">
+          <button class="chip active" id="chip-all" onclick="setFilter('all')">All rides</button>
+          <button class="chip" id="chip-soon" onclick="setFilter('soon')">Leaving soon</button>
+          <button class="chip" id="chip-gender" onclick="setFilter('gender')">Same gender only</button>
+        </div>
+
+        <div style="font-size:15px; font-weight:700; margin-bottom:10px;">Rides leaving soon</div>
+        <div id="ridesList"></div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-03 RIDE DETAILS ==================== -->
+    <div id="screen-s03" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s02')">&larr;</button>
+          <h1>Ride details</h1>
+        </div>
+      </div>
+      <div class="content" id="rideDetailsBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-04 CONFIRM BOOKING ==================== -->
+    <div id="screen-s04" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s03')">&larr;</button>
+          <h1>Confirm booking</h1>
+        </div>
+      </div>
+      <div class="content" id="confirmBookingBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-05 BOOKING STATUS ==================== -->
+    <div id="screen-s05" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Booking status</h1></div>
+      <div class="content" id="bookingStatusBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item active" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-06 POST A RIDE ==================== -->
+    <div id="screen-s06" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <h1>Post a Ride</h1>
+        <span class="badge-seats" style="cursor:pointer;" onclick="fillSavedRoute()">Saved routes &#9662;</span>
+      </div>
+      <div class="content">
+        <div class="input-group">
+          <label>From</label>
+          <input type="text" id="postFrom" class="input-field" value="DHA Colony" />
+        </div>
+        <div class="input-group">
+          <label>To</label>
+          <input type="text" id="postTo" class="input-field" value="FAST Campus" />
+        </div>
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; border-color:var(--primary);">
+          <div>
+            <div style="font-size:14px; font-weight:700;">Same gender only</div>
+            <div style="font-size:12px; color:var(--slate);">Off unless you turn it on</div>
+          </div>
+          <input type="checkbox" id="postGender" style="width:20px; height:20px; accent-color:var(--primary);" />
+        </div>
+        <div class="input-group">
+          <label>Time</label>
+          <input type="text" id="postTime" class="input-field" value="8:15 AM" />
+        </div>
+        <div class="input-group">
+          <label>Seats</label>
+          <input type="number" id="postSeats" class="input-field" value="2" min="1" max="4" />
+        </div>
+        <div class="input-group">
+          <label>Fare per seat (Rs)</label>
+          <input type="number" id="postFare" class="input-field" value="150" />
+        </div>
+        <button class="btn-primary" onclick="submitPostRide()">Post</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item active" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-07 RIDE POSTED ==================== -->
+    <div id="screen-s07" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Ride posted</h1></div>
+      <div class="content" style="text-align:center;">
+        <div style="width:76px; height:76px; border-radius:50%; background:var(--green-bg); border:2.5px solid var(--green); color:var(--green); font-size:36px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:20px auto 14px;">
+          &#10003;
+        </div>
+        <h2 style="font-size:21px; margin-bottom:4px;">Your ride is live!</h2>
+        <p style="font-size:13px; color:var(--slate); margin-bottom:18px;">Verified FAST students can now request a seat.</p>
+        <div class="card" id="postedSummaryCard" style="text-align:left;"></div>
+        <button class="btn-primary" style="margin-top:24px;" onclick="go('s08')">View in My Rides</button>
+        <button class="btn-secondary" onclick="go('s02')">Back to Home</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item active" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-08 MY RIDES ==================== -->
+    <div id="screen-s08" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>My Rides</h1></div>
+      <div class="content">
+        <div class="seg-tabs">
+          <button class="seg-tab" id="tab-booked" onclick="switchMyTab('booked')">Booked</button>
+          <button class="seg-tab" id="tab-posted" onclick="switchMyTab('posted')">Posted</button>
+          <button class="seg-tab active" id="tab-requests" onclick="switchMyTab('requests')">Requests (<span id="reqCount">2</span>)</button>
+        </div>
+        <div id="myRidesBody"></div>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item active" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-09 REQUEST DETAILS ==================== -->
+    <div id="screen-s09" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar">
+        <div style="display:flex; align-items:center;">
+          <button class="back-btn" onclick="go('s08')">&larr;</button>
+          <h1>Request details</h1>
+        </div>
+      </div>
+      <div class="content" id="requestDetailsBody"></div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item active" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-10 SAFETY & HELP ==================== -->
+    <div id="screen-s10" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Safety &amp; Help</h1></div>
+      <div class="content">
+        <div style="background:#EFF6FF; border:1px solid #93C5FD; border-radius:12px; padding:12px; margin-bottom:14px;">
+          <div style="font-size:14px; font-weight:700; color:#1E3A8A;">Verified FAST-NUCES Community</div>
+          <div style="font-size:12px; color:#1E3A8A; margin-top:4px;">Every rider and passenger is verified with an active university email address.</div>
+        </div>
+        <div class="card"><b>Share active trip</b><div style="font-size:12px; color:var(--slate);">Send driver &amp; plate info on WhatsApp</div></div>
+        <div class="card"><b>Trusted contacts (2 saved)</b><div style="font-size:12px; color:var(--slate);">Auto-notify family when trip starts</div></div>
+        <div class="card"><b>Emergency help</b><div style="font-size:12px; color:var(--slate);">Call 15 Police or FAST Campus Security</div></div>
+        <div class="card"><b>How UniDrive works</b><div style="font-size:12px; color:var(--slate);">Pickup rules, fuel split &amp; safety tips</div></div>
+        <button class="btn-primary" style="background:var(--red); margin-top:20px;" onclick="showToast('Report dialog opened for safety review.')">Report a user</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item active" onclick="go('s10')">Safety</button>
+        <button class="nav-item" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- ==================== S-11 PROFILE ==================== -->
+    <div id="screen-s11" class="hidden" style="display:flex; flex-direction:column; height:100%;">
+      <div class="app-bar"><h1>Profile</h1></div>
+      <div class="content">
+        <div class="card" style="display:flex; align-items:center; gap:12px;">
+          <div style="width:48px; height:48px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">T</div>
+          <div>
+            <div style="font-weight:700; font-size:16px;">Touseeq Ahmad</div>
+            <span class="badge-verified">Verified student</span>
+            <div style="font-size:12px; color:var(--slate); margin-top:4px;">f240693@cfd.nu.edu.pk &middot; Rating 4.8</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Saved routes</span><span class="kv-val">DHA Colony &harr; Campus</span></div>
+          <div class="kv-row"><span class="kv-label">Vehicle details</span><span class="kv-val">Honda CD-70 &middot; FSD-4512</span></div>
+          <div class="kv-row"><span class="kv-label">Language</span><span class="kv-val">English / اردو</span></div>
+        </div>
+        <button class="btn-danger-outline" onclick="go('s01')">Log out</button>
+      </div>
+      <div class="bottom-nav">
+        <button class="nav-item" onclick="go('s02')">Home</button>
+        <button class="nav-item" onclick="go('s06')">Post Ride</button>
+        <button class="nav-item" onclick="go('s08')">My Rides</button>
+        <button class="nav-item" onclick="go('s10')">Safety</button>
+        <button class="nav-item active" onclick="go('s11')">Profile</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+      <span style="background:var(--green); width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center;">&#10003;</span>
+      <span id="toastMsg">Request accepted!</span>
+    </div>
+  </div>
+
+  <script>
+    const rides = [
+      { id: 1, driver: 'Ayesha K.', dept: 'BSCS', rating: '4.6', route: 'DHA Colony to Campus', leaves: 'Leaves in 25 min', time: '8:15 AM, Today', vehicle: 'Honda City · FSD-1234', seats: 2, fare: 150, genderOnly: false, phone: '0300-1234567' },
+      { id: 2, driver: 'Usman A.', dept: 'BSSE', rating: '4.9', route: 'Peoples Colony to Campus', leaves: 'Leaves in 40 min', time: '8:30 AM, Today', vehicle: 'Suzuki Cultus · FSD-8821', seats: 1, fare: 120, genderOnly: true, phone: '0321-9876543' },
+      { id: 3, driver: 'Maryam S.', dept: 'BSAI', rating: '4.8', route: 'Canal Road to Campus', leaves: 'Leaves in 55 min', time: '8:45 AM, Today', vehicle: 'Toyota Yaris · FSD-5510', seats: 3, fare: 140, genderOnly: false, phone: '0333-4567890' }
+    ];
+
+    let requests = [
+      { id: 101, name: 'Sara Malik', dept: 'BS Computer Science', rating: '4.8', trips: 19, route: 'DHA Colony to Campus', pickup: 'DHA Colony Main Gate', seats: 1, fare: 150, ago: 'Sent 2 min ago' },
+      { id: 102, name: 'Bilal Ahmed', dept: 'BS Data Science', rating: '4.5', trips: 12, route: 'DHA Colony to Campus', pickup: 'Canal Bridge Stop', seats: 1, fare: 150, ago: 'Sent 4 min ago' }
+    ];
+
+    let selectedRide = rides[0];
+    let selectedReq = requests[0];
+    let currentFilter = 'all';
+    let lastPosted = { route: 'DHA Colony to Campus', time: 'Today, 8:15 AM', seats: 2, fare: 150 };
+    let myTab = 'requests';
+
+    const screenTitles = {
+      s01: 'S-01 Verify University Email',
+      s02: 'S-02 Home (Find a Ride)',
+      s03: 'S-03 Ride Details',
+      s04: 'S-04 Confirm Booking',
+      s05: 'S-05 Booking Status (Confirmed)',
+      s06: 'S-06 Post a Ride',
+      s07: 'S-07 Ride Posted Confirmation',
+      s08: 'S-08 My Rides (Requests)',
+      s09: 'S-09 Request Details',
+      s10: 'S-10 Safety & Help',
+      s11: 'S-11 Profile'
+    };
+
+    function go(id) {
+      document.querySelectorAll('[id^="screen-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById('screen-' + id).classList.remove('hidden');
+      document.getElementById('screenIndicator').textContent = 'Active Screen: ' + screenTitles[id];
+      if (id === 's02') renderRides();
+      if (id === 's08') renderMyRides();
+    }
+
+    function verifyEmail() {
+      const val = document.getElementById('emailInput').value.trim();
+      if (!val.endsWith('.edu.pk')) {
+        document.getElementById('emailError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('emailError').classList.add('hidden');
+      go('s02');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      document.getElementById('chip-' + f).classList.add('active');
+      renderRides();
+    }
+
+    function renderRides() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = rides.filter(r => {
+        if (q && !r.route.toLowerCase().includes(q) && !r.driver.toLowerCase().includes(q)) return false;
+        if (currentFilter === 'gender' && !r.genderOnly) return false;
+        return true;
+      });
+      const list = document.getElementById('ridesList');
+      list.innerHTML = filtered.map(r => `
+        <div class="card clickable" onclick="openRide(${r.id})">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span style="font-size:16px; font-weight:700;">${r.leaves}</span>
+            <span style="font-size:16px; font-weight:700; color:var(--primary);">Rs ${r.fare}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:14px; color:var(--ink);">${r.route}</span>
+            <span class="${r.seats === 1 ? 'badge-amber' : 'badge-seats'}">${r.seats} ${r.seats === 1 ? 'seat' : 'seats'} left</span>
+          </div>
+          <div style="font-size:13px; font-weight:700;">
+            ${r.driver} <span class="badge-verified" style="margin-left:6px;">Verified</span> &middot; ${r.rating}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openRide(id) {
+      selectedRide = rides.find(r => r.id === id);
+      document.getElementById('rideDetailsBody').innerHTML = `
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:46px; height:46px; border-radius:50%; background:#E0F2FE; color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">${selectedRide.driver[0]}</div>
+            <div>
+              <div style="font-weight:700; font-size:16px;">${selectedRide.driver} <span class="badge-verified">Verified student</span></div>
+              <div style="font-size:12px; color:var(--slate); margin-top:3px;">${selectedRide.dept} &middot; Rating ${selectedRide.rating}</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${selectedRide.route}</span></div>
+          <div class="kv-row"><span class="kv-label">Leaves</span><span class="kv-val">${selectedRide.time}</span></div>
+          <div class="kv-row"><span class="kv-label">Vehicle</span><span class="kv-val">${selectedRide.vehicle}</span></div>
+          <div class="kv-row"><span class="kv-label">Seats left</span><span class="kv-val" style="color:var(--green);">${selectedRide.seats}</span></div>
+          <div class="kv-row"><span class="kv-label">Fare</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${selectedRide.fare} per seat</span></div>
+          <p style="font-size:12px; color:var(--slate); margin-top:10px;">Phone number unlocks after your seat is confirmed.</p>
+          <div style="color:var(--red); font-size:13px; font-weight:700; margin-top:8px; cursor:pointer;" onclick="showToast('User report submitted.')">Report a user</div>
+        </div>
+        <button class="btn-primary" style="margin-top:20px;" onclick="openConfirm()">Book &middot; Rs ${selectedRide.fare}</button>
+      `;
+      go('s03');
+    }
+
+    function openConfirm() {
+      document.getElementById('confirmBookingBody').innerHTML = `
+        <div style="font-size:16px; font-weight:700;">Review your ride before booking</div>
+        <div style="font-size:13px; color:var(--slate); margin-bottom:14px;">Your seat is held once the rider replies.</div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Driver</span><span class="kv-val">${selectedRide.driver}</span></div>
+          <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${selectedRide.route}</span></div>
+          <div class="kv-row"><span class="kv-label">Time</span><span class="kv-val">${selectedRide.time}</span></div>
+          <div class="kv-row"><span class="kv-label">Seats</span><span class="kv-val">1 seat</span></div>
+          <div class="kv-row"><span class="kv-label">Total fare</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${selectedRide.fare}</span></div>
+          <p style="font-size:12px; color:var(--slate); margin-top:10px;">Pay directly to the driver after ride completion.</p>
+        </div>
+        <button class="btn-primary" style="margin-top:24px;" onclick="confirmRide()">Confirm</button>
+        <button class="btn-secondary" onclick="go('s03')">Back</button>
+      `;
+      go('s04');
+    }
+
+    function confirmRide() {
+      document.getElementById('bookingStatusBody').innerHTML = `
+        <div style="background:var(--green-bg); border:1.5px solid var(--green); border-radius:12px; padding:14px; margin-bottom:14px;">
+          <div style="font-size:16px; font-weight:700; color:var(--green);">Booking confirmed!</div>
+          <div style="font-size:13px; color:#14532D; margin-top:4px;">${selectedRide.driver} accepted your seat request.</div>
+        </div>
+        <div class="card">
+          <div style="font-weight:700; font-size:15px; margin-bottom:6px;">Driver Contact Unlocked</div>
+          <div style="font-size:13px; color:var(--slate); margin-bottom:4px;">Vehicle: ${selectedRide.vehicle}</div>
+          <div style="font-size:14px; font-weight:700; color:var(--primary); margin-bottom:12px;">Phone: ${selectedRide.phone}</div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn-primary" style="height:40px; font-size:13px;" onclick="showToast('Calling ${selectedRide.driver}...')">Call Driver</button>
+            <button class="btn-secondary" style="height:40px; font-size:13px; margin-top:0;" onclick="showToast('Message sent to ${selectedRide.driver}')">Message</button>
+          </div>
+        </div>
+        <button class="btn-primary" style="background:var(--accent); margin-top:16px;" onclick="go('s08')">View in My Rides</button>
+        <button class="btn-danger-outline" onclick="go('s02')">Cancel booking</button>
+      `;
+      go('s05');
+    }
+
+    function fillSavedRoute() {
+      document.getElementById('postFrom').value = 'DHA Colony';
+      document.getElementById('postTo').value = 'FAST Campus';
+      document.getElementById('postTime').value = '8:15 AM';
+      document.getElementById('postSeats').value = '2';
+      document.getElementById('postFare').value = '150';
+      showToast('Saved route loaded!');
+    }
+
+    function submitPostRide() {
+      const from = document.getElementById('postFrom').value;
+      const to = document.getElementById('postTo').value;
+      const time = document.getElementById('postTime').value;
+      const seats = document.getElementById('postSeats').value;
+      const fare = document.getElementById('postFare').value;
+      lastPosted = { route: `${from} to ${to}`, time: `Today, ${time}`, seats, fare };
+
+      document.getElementById('postedSummaryCard').innerHTML = `
+        <div class="kv-row"><span class="kv-label">Route</span><span class="kv-val">${lastPosted.route}</span></div>
+        <div class="kv-row"><span class="kv-label">Departure</span><span class="kv-val">${lastPosted.time}</span></div>
+        <div class="kv-row"><span class="kv-label">Seats Offered</span><span class="kv-val" style="color:var(--green);">${lastPosted.seats} seats</span></div>
+        <div class="kv-row"><span class="kv-label">Fare per seat</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${lastPosted.fare}</span></div>
+      `;
+      go('s07');
+    }
+
+    function switchMyTab(t) {
+      myTab = t;
+      document.querySelectorAll('.seg-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + t).classList.add('active');
+      renderMyRides();
+    }
+
+    function renderMyRides() {
+      document.getElementById('reqCount').textContent = requests.length;
+      const body = document.getElementById('myRidesBody');
+      if (myTab === 'booked') {
+        body.innerHTML = `<div class="card"><div style="font-weight:700;">${selectedRide.route}</div><div style="font-size:13px; color:var(--slate); margin:4px 0;">Driver: ${selectedRide.driver} &middot; Rs ${selectedRide.fare}</div><span class="badge-seats">Confirmed</span></div>`;
+      } else if (myTab === 'posted') {
+        body.innerHTML = `<div class="card"><div style="font-weight:700;">${lastPosted.route}</div><div style="font-size:13px; color:var(--slate); margin:4px 0;">${lastPosted.time} &middot; ${lastPosted.seats} seats &middot; Rs ${lastPosted.fare}</div><span class="badge-seats">Active</span></div>`;
+      } else {
+        if (requests.length === 0) {
+          body.innerHTML = `<div style="text-align:center; padding:40px 10px;"><h3 style="margin-bottom:6px;">No requests yet</h3><p style="font-size:13px; color:var(--slate); margin-bottom:16px;">All pending passenger requests have been handled.</p><button class="btn-primary" onclick="go('s06')">Post a Ride</button></div>`;
+          return;
+        }
+        body.innerHTML = `<div style="font-size:14px; font-weight:700; margin-bottom:10px;">DHA Colony to Campus &middot; 8:15 AM</div>` + requests.map(rq => `
+          <div class="card clickable" onclick="openRequest(${rq.id})">
+            <div style="font-size:16px; font-weight:700;">${rq.name} <span class="badge-verified">Verified</span></div>
+            <div style="font-size:12px; color:var(--slate); margin:3px 0;">${rq.dept} &middot; Rating ${rq.rating}</div>
+            <div style="font-size:13px; font-weight:600; margin-bottom:10px;">1 seat &middot; Rs ${rq.fare} &middot; ${rq.ago}</div>
+            <div style="display:flex; gap:10px;">
+              <button class="btn-primary" style="height:40px; font-size:14px;" onclick="event.stopPropagation(); handleReq(${rq.id}, true)">Accept</button>
+              <button class="btn-danger-outline" style="height:40px; font-size:14px; margin-top:0;" onclick="event.stopPropagation(); handleReq(${rq.id}, false)">Decline</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openRequest(id) {
+      selectedReq = requests.find(r => r.id === id);
+      document.getElementById('requestDetailsBody').innerHTML = `
+        <div class="card" style="display:flex; align-items:center; gap:12px;">
+          <div style="width:46px; height:46px; border-radius:50%; background:#E0F2FE; color:var(--accent); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">${selectedReq.name[0]}</div>
+          <div>
+            <div style="font-weight:700; font-size:16px;">${selectedReq.name} <span class="badge-verified">Verified student</span></div>
+            <div style="font-size:12px; color:var(--slate); margin-top:3px;">${selectedReq.dept} &middot; Rating ${selectedReq.rating} (${selectedReq.trips} trips)</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="kv-row"><span class="kv-label">Ride Route</span><span class="kv-val">${selectedReq.route}</span></div>
+          <div class="kv-row"><span class="kv-label">Pickup Spot</span><span class="kv-val">${selectedReq.pickup}</span></div>
+          <div class="kv-row"><span class="kv-label">Seats Requested</span><span class="kv-val">${selectedReq.seats} seat</span></div>
+          <div class="kv-row"><span class="kv-label">Fare Share</span><span class="kv-val" style="color:var(--primary); font-weight:700;">Rs ${selectedReq.fare}</span></div>
+        </div>
+        <button class="btn-primary" style="margin-top:20px;" onclick="handleReq(${selectedReq.id}, true)">Accept</button>
+        <button class="btn-danger-outline" onclick="handleReq(${selectedReq.id}, false)">Decline</button>
+      `;
+      go('s09');
+    }
+
+    function handleReq(id, accepted) {
+      const rq = requests.find(r => r.id === id);
+      requests = requests.filter(r => r.id !== id);
+      go('s08');
+      showToast(accepted ? `Request accepted! ${rq.name} has been notified.` : `Request from ${rq.name} declined.`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    renderRides();
+  </script>
+</body>
+</html>
